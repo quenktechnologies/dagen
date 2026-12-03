@@ -175,10 +175,10 @@ export const defs: Definitions = {
 
                 optional: true
             },
-            variants: {
-                type: 'object',
+            anyOf: {
+                type: 'array',
 
-                additionalProperties: {
+                items: {
                     type: 'ref',
 
                     ref: 'schema'
@@ -222,33 +222,33 @@ export const defs: Definitions = {
     schema: {
         type: 'sum',
 
-        variants: {
-            object: {
+        anyOf: [
+            {
                 type: 'ref',
 
                 ref: 'object'
             },
-            array: {
+            {
                 type: 'ref',
 
                 ref: 'array'
             },
-            tuple: {
+            {
                 type: 'ref',
 
                 ref: 'tuple'
             },
-            sum: {
+            {
                 type: 'ref',
 
                 ref: 'sum'
             },
-            external: {
+            {
                 type: 'ref',
 
                 ref: 'external'
             }
-        }
+        ]
     }
 };
 
@@ -273,13 +273,13 @@ export const root: Root = {
 
     type: 'sum',
 
-    variants: {
-        objectType: {
+    anyOf: [
+        {
             type: 'ref',
 
             ref: 'object'
         },
-        sumType: {
+        {
             type: 'object',
 
             properties: {
@@ -304,10 +304,10 @@ export const root: Root = {
 
                     optional: true
                 },
-                variants: {
-                    type: 'object',
+                anyOf: {
+                    type: 'array',
 
-                    additionalProperties: {
+                    items: {
                         type: 'ref',
 
                         ref: 'object'
@@ -315,7 +315,7 @@ export const root: Root = {
                 }
             }
         }
-    }
+    ]
 };
 
 export const check: Check<Schema> = fromSchema<Schema>(

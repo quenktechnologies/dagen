@@ -25,14 +25,14 @@ const defs = {
     status: {
         type: 'sum',
 
-        variants: {
-            active: {
+        anyOf: [
+            {
                 type: 'boolean'
             },
-            flagged: {
+            {
                 type: 'number'
             }
-        }
+        ]
     },
 
     string: {
@@ -95,14 +95,14 @@ describe('definitions', () => {
                     },
                     status: {
                         type: 'sum',
-                        variants: {
-                            active: {
+                        anyOf: [
+                            {
                                 type: 'boolean'
                             },
-                            flagged: {
+                            {
                                 type: 'number'
                             }
-                        }
+                        ]
                     }
                 },
                 additionalProperties: {
@@ -115,24 +115,24 @@ describe('definitions', () => {
             must(
                 $r({
                     type: 'sum',
-                    variants: {
-                        person: {
+                    anyOf: [
+                        {
                             type: 'object',
                             properties: {
                                 name: { type: '#name' }
                             }
                         },
-                        company: {
+                        {
                             type: 'object',
 
                             additionalProperties: { type: '#int' }
                         }
-                    }
+                    ]
                 }).takeRight()
             ).equate({
                 type: 'sum',
-                variants: {
-                    person: {
+                anyOf: [
+                    {
                         type: 'object',
                         properties: {
                             name: {
@@ -148,13 +148,13 @@ describe('definitions', () => {
                             }
                         }
                     },
-                    company: {
+                    {
                         type: 'object',
                         additionalProperties: {
                             type: 'int'
                         }
                     }
-                }
+                ]
             });
         });
     });

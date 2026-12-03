@@ -142,21 +142,17 @@ describe('loader', () => {
     it('should adjust the Loader CWD for at each step', () => {
         let o = {
             type: 'sum',
-            variants: {
-                random: { type: 'string' },
-                base: { $ref: 'base' }
-            }
+            anyOf: [{ type: 'string' }, { $ref: 'base' }]
         };
 
         let r = {
             type: 'sum',
 
-            variants: {
-                random: {
+            anyOf: [
+                {
                     type: 'string'
                 },
-
-                base: {
+                {
                     type: 'number',
 
                     level: {
@@ -167,7 +163,7 @@ describe('loader', () => {
                     },
                     end: true
                 }
-            }
+            ]
         };
 
         return toPromise(resolve(rloader, [])(o)).then(o => must(o).equate(r));

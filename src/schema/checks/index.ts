@@ -183,8 +183,8 @@ const fromTuple =
 
 const fromSum =
     <B extends json.Object>(c: Context<B>) =>
-    ({ variants }: SumType): Check<B> =>
-        reduce(map(variants, fromSchema(c)), reject(''), or);
+    ({ anyOf }: SumType): Check<B> =>
+        anyOf.map(fromSchema(c)).reduce(or, reject(''));
 
 const fromRef =
     <B extends json.Object>(c: Context<B>) =>

@@ -13,7 +13,9 @@ import {
     reduce,
     merge,
     values,
-    rmerge
+    rmerge,
+    keys,
+    isRecord
 } from '@quenk/noni/lib/data/record';
 import { flatten, unflatten } from '@quenk/noni/lib/data/record/path';
 import { match } from '@quenk/noni/lib/control/match';
@@ -22,6 +24,8 @@ import { PATH_SEPARATOR, expandObject } from '../path';
 import { Type } from '@quenk/noni/lib/data/type';
 
 export const REF_SYMBOL = '$ref';
+
+export const ANY_OF = 'anyOf';
 
 /**
  * Load function.
@@ -83,12 +87,51 @@ export const resolve =
         let [ref, reg] = divide(normalize(nss)(expandObject(o)));
         let resolved = eraseRefProperties(map(<Object>ref, fetch(f, nss)));
 
-        return pure(unflatten(reg)).chain((regs: Object) =>
-            constructFragment(resolved).map((refs: Object) =>
-                rmerge(regs, refs)
+        return pure(unflatten(reg))
+            .chain((regs: Object) =>
+                constructFragment(resolved).map((refs: Object) =>
+                    rmerge(regs, refs)
+                )
             )
-        );
+            .chain(resolveAnyOf(f, nss));
     };
+
+/**
+ * resolveAnyOf resolves references in the members of each `anyOf` list found
+ * in an object.
+ *
+ * This is needed because the members of a list are not reached when the
+ * object is flattened.
+ * @private
+ */
+const resolveAnyOf =
+    (f: Loader, nss: Namespace[]) =>
+    (o: Object): Future<Object> =>
+        parallel(
+            keys(o).map(key =>
+                resolveAnyOfValue(f, nss, key, o[key]).map((value): Object => ({
+                    [key]: value
+                }))
+            )
+        ).map(list => list.reduce(merge, {}));
+
+const resolveAnyOfValue = (
+    f: Loader,
+    nss: Namespace[],
+    key: string,
+    value: Value
+): Future<Value> =>
+    key === ANY_OF && Array.isArray(value)
+        ? parallel(
+              value.map((member): Future<Value> =>
+                  isRecord(member)
+                      ? resolve(f, nss)(<Object>member)
+                      : pure(member)
+              )
+          )
+        : isRecord(value)
+          ? resolveAnyOf(f, nss)(<Object>value)
+          : pure(value);
 
 /**
  * divide an object into two flattened maps of ref properties

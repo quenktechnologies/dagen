@@ -59,7 +59,7 @@ export const tupleShape = {
 export const sumShape = {
     type: TYPE_SUM,
 
-    variants: Object
+    anyOf: Array
 };
 
 export const stringShape = {
@@ -157,22 +157,15 @@ export interface TupleType extends Schema {
 
 /**
  * SumType indicates a value is a sum type.
+ *
+ * The members of the sum are listed in `anyOf` and are considered in the
+ * order they are listed.
  */
 export interface SumType extends Schema {
     /**
-     * variants specifies the schemas that are part of the sum.
+     * anyOf lists the schemas that are part of the sum, in order.
      */
-    variants: Schemas;
-
-    /**
-     * discriminator hints how to discriminate the sum.
-     * who the members of the sum should be discriminated
-     */
-    discriminator: {
-        [key: string]: JSONValue;
-
-        type: string;
-    };
+    anyOf: Schema[];
 }
 
 /**
@@ -251,7 +244,7 @@ export const isExternalType = (doc: JSONValue): doc is Schema =>
  * 1. When a property of the `properties` section of an object type is a string.
  * 2. When the `additionalProperties` section of an object type is a string.
  * 3. When the `items` property of an array type is a string.
- * 4. When a property of the `variants` section of a sum type is a string.
+ * 4. When a member of the `anyOf` section of a sum type is a string.
  * 5. When a property of the `definitions` section of the root schema is a string.
  */
 export const expand = (o: JSONObject): JSONObject =>
@@ -286,13 +279,10 @@ const expandDefinitions = (o: JSONObject): JSONObject =>
 const expandArrayType = (o: JSONObject) =>
     merge(o, { items: expandType(o['items']) });
 
-const expandSumType = (o: JSONObject): JSONObject =>
-    merge(
-        o,
-        isRecord(o['variants'])
-            ? { variants: map(<JSONObject>o['variants'], expandType) }
-            : {}
-    );
+const expandSumType = (o: JSONObject): JSONObject => merge(o, expandAnyOf(o));
+
+const expandAnyOf = (o: JSONObject): JSONObject =>
+    Array.isArray(o['anyOf']) ? { anyOf: o['anyOf'].map(expandType) } : {};
 
 const expandType = (value: JSONValue) =>
     isString(value) ? { type: value } : isRecord(value) ? expand(value) : value;

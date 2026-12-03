@@ -14,7 +14,13 @@ const schema = {
 
         status: { type: '#status' },
 
-        alias: { type: 'object', properties: { name: { type: '#name' } } }
+        alias: { type: 'object', properties: { name: { type: '#name' } } },
+
+        owner: {
+            type: 'sum',
+
+            anyOf: [{ type: 'string' }, { type: '#user' }, { type: '#group' }]
+        }
     },
     additionalProperties: {
         type: '#string'
@@ -40,6 +46,8 @@ describe('ref', () => {
                 'properties.age': 'age',
                 'properties.status': 'status',
                 'properties.alias.properties.name': 'name',
+                'properties.owner.anyOf.1': 'user',
+                'properties.owner.anyOf.2': 'group',
                 additionalProperties: 'string'
             });
         });

@@ -232,6 +232,44 @@ describe('checks', () => {
             ).be.instance.of(DualFailure);
         });
 
+        it('should produce a precondition for anyOf sum types', () => {
+            let check = fromSchema(ctx)({
+                type: 'sum',
+
+                anyOf: [
+                    { type: 'string' },
+
+                    {
+                        type: 'number',
+
+                        $checks: [{ name: 'range', parameters: [1, 20] }]
+                    }
+                ]
+            });
+
+            must(check(samples.string).takeRight()).equal(samples.string);
+
+            must(check(samples.number).takeRight()).equal(samples.number);
+
+            must(check(100).takeLeft()).be.instance.of(DualFailure);
+
+            must(check(samples.boolean).takeLeft()).be.instance.of(DualFailure);
+        });
+
+        it('should use the first anyOf member that succeeds', () => {
+            let check = fromSchema(ctx)({
+                type: 'sum',
+
+                anyOf: [
+                    { type: 'string', $checks: [{ name: 'trim' }] },
+
+                    { type: 'string', $checks: [{ name: 'lower' }] }
+                ]
+            });
+
+            must(check(' ABC ').takeRight()).equal('ABC');
+        });
+
         it('should produce a precondition for ref types ', () => {
             let ps = new Context({ object: fromSchema(ctx)(schema.object) });
 

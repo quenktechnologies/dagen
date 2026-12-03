@@ -35,9 +35,6 @@ export const takeSums = (doc: json.Object) =>
 //XXX: this will be removed once we plugins
 const pathJoin = (l: string, r: string) => [l, r].filter(v => v).join('.');
 
-const mergeVariants = (o: any) =>
-    reduce(o.variants, (p: any, c: any) => merge(p, c.properties), <any>{});
-
 /**
  * functions made available for templates.
  */
@@ -89,7 +86,6 @@ export const filters: Record<Function> = {
     error: console.error,
     log: console.log,
     info: console.info,
-    mergevariants: mergeVariants,
     camelcase: strings.camelcase,
     classcase: strings.classcase,
     modulecase: strings.modulecase,

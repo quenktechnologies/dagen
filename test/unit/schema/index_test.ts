@@ -14,16 +14,18 @@ const sample = {
         age: {
             type: 'sum',
 
-            variants: {
-                dob: 'string',
-
-                age: 'number'
-            }
+            anyOf: ['string', 'number']
         },
 
         tags: {
             type: 'array',
             items: 'string'
+        },
+
+        owner: {
+            type: 'sum',
+
+            anyOf: ['string', { type: 'array', items: 'number' }]
         },
 
         flags: {
@@ -52,15 +54,14 @@ const expanded = {
         age: {
             type: 'sum',
 
-            variants: {
-                dob: {
+            anyOf: [
+                {
                     type: 'string'
                 },
-
-                age: {
+                {
                     type: 'number'
                 }
-            }
+            ]
         },
 
         tags: {
@@ -68,6 +69,16 @@ const expanded = {
             items: {
                 type: 'string'
             }
+        },
+
+        owner: {
+            type: 'sum',
+
+            anyOf: [
+                { type: 'string' },
+
+                { type: 'array', items: { type: 'number' } }
+            ]
         },
 
         flags: {

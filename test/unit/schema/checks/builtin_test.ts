@@ -30,13 +30,7 @@ const oSchema = {
         sum: {
             type: 'sum',
 
-            variants: {
-                string: { type: 'string' },
-
-                number: { type: 'number' },
-
-                boolean: { type: 'boolean' }
-            }
+            anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }]
         }
     }
 };
@@ -46,15 +40,15 @@ const sSchema = {
 
     title: 'Sum',
 
-    variants: {
-        one: {
+    anyOf: [
+        {
             type: 'object',
 
             properties: {
                 one: { type: 'boolean' }
             }
         },
-        two: {
+        {
             type: 'object',
 
             title: 'object',
@@ -65,14 +59,44 @@ const sSchema = {
                 properties: { test: 'boolean' }
             }
         },
-        three: {
+        {
             type: 'object',
 
             additionalProperties: {
                 type: 'string'
             }
         }
+    ]
+};
+
+const aSchema = {
+    type: 'object',
+
+    properties: {
+        sum: {
+            type: 'sum',
+
+            anyOf: [
+                { type: 'string' },
+
+                { type: 'array', items: { type: 'string' } },
+
+                { type: 'object', properties: { id: { type: 'number' } } }
+            ]
+        }
     }
+};
+
+const rSchema = {
+    type: 'sum',
+
+    title: 'Sum',
+
+    anyOf: [
+        { type: 'object', properties: { one: { type: 'boolean' } } },
+
+        { type: 'object', additionalProperties: { type: 'string' } }
+    ]
 };
 
 describe('checks', () => {
@@ -112,12 +136,18 @@ describe('checks', () => {
                         }
                     }
                 },
-                right: { type: 'eq', variants: 'isRecord' }
+                right: { type: 'eq', anyOf: 'isArray' }
             });
         });
 
         it('should validate correct sum schemas', () => {
             must(check(sSchema).takeRight()).equate(sSchema);
+        });
+
+        it('should validate sum schemas using anyOf', () => {
+            must(check(aSchema).takeRight()).equate(aSchema);
+
+            must(check(rSchema).takeRight()).equate(rSchema);
         });
     });
 });

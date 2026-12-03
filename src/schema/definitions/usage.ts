@@ -112,10 +112,16 @@ const pullArray = (work: Usages) => (path: string) => (schema: ArrayType) =>
         ? merge(work, { [join(path, 'items')]: snip(schema.items) })
         : work;
 
-const pullSum = (work: Usages) => (path: string) => (schema: SumType) =>
-    reduce(schema.variants, work, (p, c: Schema, k) =>
-        pull(p)(join(path, 'variants', k))(c)
-    );
+const pullSum =
+    (work: Usages) =>
+    (path: string) =>
+    ({ anyOf }: SumType) =>
+        Array.isArray(anyOf)
+            ? anyOf.reduce(
+                  (p, c, k) => pull(p)(join(path, 'anyOf', String(k)))(c),
+                  work
+              )
+            : work;
 
 const pullOther = (work: Usages) => (path: string) => (schema: Schema) =>
     isRef(schema) ? merge(work, { [path]: snip(schema) }) : work;

@@ -22,15 +22,14 @@ export const object = {
         profile: {
             type: 'sum',
 
-            variants: {
-                main: {
+            anyOf: [
+                {
                     type: 'string'
                 },
-
-                avatar: {
+                {
                     type: 'number'
                 }
-            }
+            ]
         },
         flags: {
             type: 'object',
@@ -68,13 +67,7 @@ export const array = {
 export const sum = {
     type: 'sum',
 
-    variants: {
-        string: { type: 'string' },
-
-        boolean: { type: 'boolean' },
-
-        number: { type: 'number' }
-    }
+    anyOf: [{ type: 'string' }, { type: 'boolean' }, { type: 'number' }]
 };
 
 export const ref = {
@@ -100,16 +93,16 @@ export const rSchema = {
         type: 'object',
         additionalProperties: {
             type: 'sum',
-            variants: {
-                string: {
+            anyOf: [
+                {
                     type: 'ref',
                     ref: 'string'
                 },
-                object: {
+                {
                     type: 'ref',
                     ref: 'object'
                 }
-            }
+            ]
         }
     }
 };
@@ -144,8 +137,8 @@ export const withChecks = {
         profile: {
             type: 'sum',
 
-            variants: {
-                uname: {
+            anyOf: [
+                {
                     type: 'string',
                     $checks: [
                         { name: 'trim' },
@@ -153,10 +146,10 @@ export const withChecks = {
                         { name: 'eq', parameters: ['uname'] }
                     ]
                 },
-                id: {
+                {
                     type: 'number'
                 }
-            }
+            ]
         }
     }
 };
