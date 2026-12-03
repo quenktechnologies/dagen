@@ -1,7 +1,7 @@
 import { match } from '@quenk/noni/lib/control/match';
 import { isRecord, merge, reduce } from '@quenk/noni/lib/data/record';
 import { succeed, fail } from '@quenk/preconditions/lib/result';
-import { map as pmap } from '@quenk/preconditions/lib/record';
+import { map as pmap } from '@quenk/preconditions/lib/object';
 import { Result } from '@quenk/preconditions/lib/result';
 import {
     Schema,

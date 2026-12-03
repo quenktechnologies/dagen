@@ -4,7 +4,7 @@
  */
 import * as json from '@quenk/noni/lib/data/json';
 import * as arrays from '@quenk/preconditions/lib/array';
-import * as records from '@quenk/preconditions/lib/record';
+import * as records from '@quenk/preconditions/lib/object';
 import * as strings from '@quenk/preconditions/lib/string';
 import * as numbers from '@quenk/preconditions/lib/number';
 import * as booleans from '@quenk/preconditions/lib/boolean';
