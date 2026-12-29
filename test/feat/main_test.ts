@@ -16,6 +16,7 @@ const FAIL_TEMPLATE = 'error.ts.dagen';
 const NO_SCHEMA_TEMPLATE = 'noschema.dagen';
 const ORG = `${process.cwd()}/test/fixtures/data/input/org.json`;
 const ORG_CHECK = `${process.cwd()}/test/fixtures/data/checks/org.json`;
+const SHORTHAND_CHECK = `${process.cwd()}/test/fixtures/data/checks/shorthand.json`;
 const COMPANY = `${process.cwd()}/test/fixtures/data/input/company.json`;
 const GENERIC_PLUGIN = `${process.cwd()}/test/fixtures/plugin/generic`;
 const BIN = `${process.cwd()}/lib/main.js`;
@@ -85,6 +86,16 @@ describe('dagen', () => {
             title: 'should apply checks',
             args: [`--check ${ORG_CHECK}`, ORG],
             path: `shouldApplyChecks`
+        },
+        {
+            title: 'should expand shorthand in --check schemas',
+            args: [`--check ${SHORTHAND_CHECK}`, ORG],
+            path: 'shouldApplyChecks'
+        },
+        {
+            title: 'should enforce shorthand checks on a schema without a title',
+            args: [`--check ${SHORTHAND_CHECK}`, ORG_CHECK],
+            error: '"title":"isString"'
         },
         {
             title: 'should invoke the output hook',
