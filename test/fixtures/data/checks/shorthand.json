@@ -1,0 +1,8 @@
+{
+    "type": "object",
+    "properties": {
+        "procedures": "object",
+        "type": "string",
+        "title": "string"
+    }
+}

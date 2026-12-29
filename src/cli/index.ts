@@ -18,7 +18,7 @@ import { Type } from '@quenk/noni/lib/data/type';
 import { Check, Context as CheckContext, fromSchema } from '../schema/checks';
 import { Definitions } from '../schema/definitions';
 import { Plugin, PluginProvider } from '../plugin';
-import { Schema } from '../schema';
+import { Schema, expand } from '../schema';
 import { Context } from '../compiler';
 import { readJSONFile } from '@quenk/noni/lib/io/file';
 
@@ -110,17 +110,17 @@ export const loadPlugins = (ctx: Context, paths: string[]): Future<Plugin[]> =>
 export const loadChecks = (
     paths: string[],
     list: Schema[] = []
-): Future<Check<Value>[]> => <Future<Check<Value>[]>>loadN(paths)
-        .chain((s: Type[]) =>
-            pure(s.concat(list).map(fromSchema(new CheckContext())))
-        )
-        .trap(checkErr);
+): Future<Check<Value>[]> =>
+    loadN<Object>(paths)
+        .map(schemas => schemas.map(s => <Schema>expand(s)))
+        .chain(schemas => convertCheckSchema(schemas.concat(list)))
+        .trap<Check<Value>[]>(checkErr);
 
 const checkErr = <A>(e: Error): Future<A> =>
     raise(new Error(`Failed loading one or more checks: "${e.message}"`));
 
 /**
- * loadChecks from an array of paths.
+ * Convert expanded schemas to checks.
  */
 export const convertCheckSchema = (s: Schema[] = []): Future<Check<Value>[]> =>
     pure(s.map(fromSchema(new CheckContext())));
